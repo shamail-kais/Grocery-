@@ -1,0 +1,193 @@
+import { useState } from "react";
+import Button from "./Customized_Components/Button";
+import useFetchAxios from "../hooks/useFetchAxios";
+
+const BillingPage = () => {
+  const [barcode, setBarcode] = useState("");
+  const [cart, setCart] = useState([]);
+  const [discountType, setDiscountType] = useState("flat"); // "flat" or "percent"
+  const [discountValue, setDiscountValue] = useState(0);
+  const [taxPercent, setTaxPercent] = useState(0);
+
+  const { data: products = [] } = useFetchAxios("/api/products");
+
+  // Add product to cart
+  const addToCart = (product) => {
+    const existing = cart.find((i) => i.id === product.id);
+    if (existing) {
+      setCart(
+        cart.map((i) =>
+          i.id === product.id
+            ? { ...i, qty: i.qty + 1, total: (i.qty + 1) * i.price }
+            : i
+        )
+      );
+    } else {
+      setCart([
+        ...cart,
+        {
+          id: product.id,
+          name: product.name,
+          price: product.sellingPrice || 0,
+          qty: 1,
+          total: product.sellingPrice || 0,
+        },
+      ]);
+    }
+  };
+
+  // Handle barcode scanning
+  const handleBarcode = (code) => {
+    const product = products.find((p) => p.barcode === code);
+    if (!product) {
+      alert("Product not found!");
+      return;
+    }
+    addToCart(product);
+  };
+
+  // Calculate totals
+  const subtotal = cart.reduce((sum, i) => sum + i.total, 0);
+  const discountAmount =
+    discountType === "percent" ? (subtotal * discountValue) / 100 : discountValue;
+  const taxAmount = ((subtotal - discountAmount) * taxPercent) / 100;
+  const grandTotal = subtotal - discountAmount + taxAmount;
+
+  // Complete sale
+  const completeSale = () => {
+    if (!cart.length) return alert("Cart is empty!");
+    console.log("Sale completed:", cart);
+    alert(`Total: Rs ${grandTotal}`);
+    setCart([]);
+    setDiscountValue(0);
+    setTaxPercent(0);
+    setBarcode("");
+  };
+
+  return (
+    <div className="p-4 bg-zinc-900 text-white rounded-xl max-w-6xl mx-auto space-y-4">
+      {/* Barcode Input */}
+      <input
+        type="text"
+        value={barcode}
+        onChange={(e) => setBarcode(e.target.value)}
+        autoFocus
+        placeholder="Scan barcode / Enter code"
+        className="w-full p-2 bg-zinc-800 rounded"
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            handleBarcode(barcode);
+            setBarcode("");
+          }
+        }}
+      />
+
+      {/* Product Suggestions */}
+      <div className="space-y-2 max-h-20 overflow-y-auto">
+        {products
+          .filter((p) => p.barcode?.includes(barcode) && barcode)
+          .map((p) => (
+            <div
+              key={p.id}
+              className="p-2 bg-zinc-800 rounded flex justify-between items-center"
+            >
+              <span>{p.name}</span>
+              <span>Rs {p.sellingPrice || 0}</span>
+              <Button onClick={() => addToCart(p)}>Add</Button>
+            </div>
+          ))}
+      </div>
+
+      {/* Cart Items */}
+      <div className="space-y-2 max-h-40 overflow-y-auto">
+        {cart.map((item) => (
+          <div
+            key={item.id}
+            className="flex justify-between items-center bg-zinc-800 p-2 rounded"
+          >
+            <div className="flex-1">
+              <span className="font-semibold">{item.name}</span>
+              <div className="flex items-center gap-2 mt-1">
+                <input
+                  type="number"
+                  min={1}
+                  value={item.qty}
+                  onChange={(e) => {
+                    const qty = parseInt(e.target.value) || 1;
+                    setCart(
+                      cart.map((i) =>
+                        i.id === item.id
+                          ? { ...i, qty, total: qty * i.price }
+                          : i
+                      )
+                    );
+                  }}
+                  className="w-16 text-black rounded p-1"
+                />
+                <span>Rs {item.total}</span>
+              </div>
+            </div>
+
+            <Button
+              variant="danger"
+              onClick={() => setCart(cart.filter((i) => i.id !== item.id))}
+            >
+              Remove
+            </Button>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-col sm:flex-row gap-6 mt-4 p-4 bg-zinc-800 rounded-xl shadow-md border border-zinc-700">
+  {/* Discount Section */}
+  <div className="flex gap-3 items-center text-slate-200 font-medium">
+    <span>Discount:</span>
+    <input
+      type="number"
+      value={discountValue}
+      onChange={(e) => setDiscountValue(Number(e.target.value))}
+      className="w-24 bg-zinc-700 text-white rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-sky-500"
+      placeholder="0"
+    />
+    <select
+      value={discountType}
+      onChange={(e) => setDiscountType(e.target.value)}
+      className="bg-zinc-700 text-white rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-sky-500"
+    >
+      <option value="flat">Flat</option>
+      <option value="percent">Percent</option>
+    </select>
+  </div>
+
+  {/* Tax Section */}
+  <div className="flex gap-3 items-center text-slate-200 font-medium">
+    <span>Tax %:</span>
+    <input
+      type="number"
+      value={taxPercent}
+      onChange={(e) => setTaxPercent(Number(e.target.value))}
+      className="w-24 bg-zinc-700 text-white rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-sky-500"
+      placeholder="0"
+    />
+  </div>
+</div>
+
+
+
+      {/* Totals */}
+      <div className="text-right text-xl font-bold">
+        <div>Subtotal: Rs {subtotal}</div>
+        <div>Discount: Rs {discountAmount}</div>
+        <div>Tax: Rs {taxAmount}</div>
+        <div className="mt-2 text-2xl">Grand Total: Rs {grandTotal}</div>
+      </div>
+
+      {/* Complete Sale Button */}
+      <Button className="w-full mt-4" onClick={completeSale}>
+        Complete Sale
+      </Button>
+    </div>
+  );
+};
+
+export default BillingPage;

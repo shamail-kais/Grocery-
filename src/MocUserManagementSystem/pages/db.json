@@ -1,0 +1,133 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "John Doe",
+      "email": "john@example.com",
+      "phone": "0712345678",
+      "role": "OWNER",
+      "status": "active",
+      "created_at": "2025-12-21T10:00:00Z"
+    },
+    {
+      "id": 2,
+      "name": "Jane Smith",
+      "email": "jane@example.com",
+      "phone": "0723456789",
+      "role": "CASHIER",
+      "status": "active",
+      "created_at": "2025-12-21T10:05:00Z"
+    }
+  ],
+  "categories": [
+    { "id": 1, "name": "Rice", "status": "active" },
+    { "id": 2, "name": "Vegetables", "status": "active" },
+    { "id": 3, "name": "Snacks", "status": "active" },
+    { "id": 4, "name": "Beverages", "status": "active" }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "category_id": 1,
+      "name": "Basmati Rice 5kg",
+      "barcode": "123456789012",
+      "unit": "kg",
+      "cost_price": 5000,
+      "selling_price": 6000,
+      "stock_quantity": 20,
+      "reorder_level": 5,
+      "image_url": "https://via.placeholder.com/100",
+      "status": "active",
+      "created_at": "2025-12-21T11:00:00Z"
+    },
+    {
+      "id": 2,
+      "category_id": 2,
+      "name": "Carrots 1kg",
+      "barcode": "234567890123",
+      "unit": "kg",
+      "cost_price": 200,
+      "selling_price": 250,
+      "stock_quantity": 50,
+      "reorder_level": 10,
+      "image_url": "https://via.placeholder.com/100",
+      "status": "active",
+      "created_at": "2025-12-21T11:05:00Z"
+    }
+  ],
+  "suppliers": [
+    {
+      "id": 1,
+      "name": "ABC Rice Supplier",
+      "phone": "0711111111",
+      "address": "Colombo, Sri Lanka",
+      "status": "active"
+    },
+    {
+      "id": 2,
+      "name": "Fresh Vegetables Co.",
+      "phone": "0722222222",
+      "address": "Kandy, Sri Lanka",
+      "status": "active"
+    }
+  ],
+  "purchases": [
+    {
+      "id": 1,
+      "supplier_id": 1,
+      "user_id": 1,
+      "invoice_number": "PUR-001",
+      "items_json": [
+        { "product_id": 1, "quantity": 10, "cost": 50000 }
+      ],
+      "total_amount": 50000,
+      "purchase_date": "2025-12-21T09:00:00Z",
+      "created_at": "2025-12-21T09:05:00Z"
+    },
+    {
+      "id": 2,
+      "supplier_id": 2,
+      "user_id": 1,
+      "invoice_number": "PUR-002",
+      "items_json": [
+        { "product_id": 2, "quantity": 20, "cost": 4000 }
+      ],
+      "total_amount": 4000,
+      "purchase_date": "2025-12-21T10:00:00Z",
+      "created_at": "2025-12-21T10:05:00Z"
+    }
+  ],
+  "sales": [
+    {
+      "id": 1,
+      "user_id": 2,
+      "bill_number": "SALE-001",
+      "items_json": [
+        { "product_id": 1, "quantity": 2, "price": 12000 },
+        { "product_id": 2, "quantity": 5, "price": 1250 }
+      ],
+      "total_amount": 13250,
+      "payment_method": "cash",
+      "sale_date": "2025-12-21T12:00:00Z",
+      "created_at": "2025-12-21T12:05:00Z"
+    }
+  ],
+  "expenses": [
+    {
+      "id": 1,
+      "title": "Electricity Bill",
+      "amount": 25000,
+      "expense_date": "2025-12-20",
+      "note": "Monthly electricity",
+      "created_at": "2025-12-20T08:00:00Z"
+    },
+    {
+      "id": 2,
+      "title": "Staff Salary",
+      "amount": 50000,
+      "expense_date": "2025-12-21",
+      "note": "Monthly salary",
+      "created_at": "2025-12-21T08:00:00Z"
+    }
+  ]
+}
